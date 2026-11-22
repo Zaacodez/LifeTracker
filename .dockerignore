@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env
+.env.local
+.env.*.local
+coverage
+playwright-report
+test-results
+supabase/.temp
+docs/design/*.jpg
+npm-debug.log*
