@@ -16,6 +16,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/components/i18n/language-provider";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -45,7 +46,9 @@ export function TopBar({ notifications, activeTimer }: TopBarProps) {
   const [isPending, startTransition] = React.useTransition();
   const [elapsedSec, setElapsedSec] = React.useState(0);
   const { setCommandPaletteOpen, setAiDrawerOpen, setAiContextModule } = useUIStore();
-  const { title, moduleKey } = resolvePageTitle(pathname);
+  const { t } = useLanguage();
+  const { title, moduleKey, matched } = resolvePageTitle(pathname);
+  const localizedTitle = matched ? t.nav[moduleKey] : title;
 
   const unreadCount = notifications.filter((item) => !item.read_at).length;
 
@@ -93,7 +96,9 @@ export function TopBar({ notifications, activeTimer }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border-hairline bg-surface px-4 md:px-6">
       <div className="flex items-center gap-3 min-w-0">
-        <h1 className="truncate text-[15px] font-semibold tracking-tight text-ink">{title}</h1>
+        <h1 className="truncate text-[15px] font-semibold tracking-tight text-ink">
+          {localizedTitle}
+        </h1>
       </div>
 
       <div className="flex items-center gap-2">
@@ -108,7 +113,7 @@ export function TopBar({ notifications, activeTimer }: TopBarProps) {
               type="button"
               disabled={isPending}
               onClick={handleStopActiveTimer}
-              aria-label="Stop focus timer"
+              aria-label={t.nav.stopTimer}
               className="rounded p-0.5 text-danger hover:bg-surface cursor-pointer"
             >
               <Square className="h-3 w-3 fill-current" />
@@ -124,7 +129,7 @@ export function TopBar({ notifications, activeTimer }: TopBarProps) {
         >
           <span className="inline-flex items-center gap-1.5 truncate">
             <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            <span className="hidden sm:inline truncate">Search or command…</span>
+            <span className="hidden sm:inline truncate">{t.nav.searchOrCommand}</span>
           </span>
           <kbd className="hidden sm:inline-flex items-center rounded border border-border-hairline bg-surface px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-secondary">
             ⌘K
@@ -135,34 +140,34 @@ export function TopBar({ notifications, activeTimer }: TopBarProps) {
           <DropdownMenuTrigger asChild>
             <Button size="sm" className="h-9 gap-1.5">
               <Plus className="h-4 w-4" strokeWidth={2} />
-              <span className="hidden sm:inline">Quick Add</span>
+              <span className="hidden sm:inline">{t.nav.quickAdd}</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuLabel>Create across modules</DropdownMenuLabel>
+            <DropdownMenuLabel>{t.nav.createAcrossModules}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href="/tasks?new=1">
                 <CheckSquare className="h-4 w-4 text-ink-secondary" />
-                <span>New Task</span>
+                <span>{t.nav.newTask}</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/finance?new=1">
                 <Wallet className="h-4 w-4 text-ink-secondary" />
-                <span>Log Transaction</span>
+                <span>{t.nav.logTransaction}</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/habits?new=1">
                 <Repeat className="h-4 w-4 text-ink-secondary" />
-                <span>New Habit</span>
+                <span>{t.nav.newHabit}</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/calendar?new=1">
                 <CalendarPlus className="h-4 w-4 text-ink-secondary" />
-                <span>Schedule Event</span>
+                <span>{t.nav.scheduleEvent}</span>
               </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -173,7 +178,7 @@ export function TopBar({ notifications, activeTimer }: TopBarProps) {
             <Button
               variant="secondary"
               size="icon"
-              aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
+              aria-label={`${t.nav.notifications}${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
               className="relative"
             >
               <Bell className="h-4 w-4" strokeWidth={1.75} />
@@ -184,7 +189,7 @@ export function TopBar({ notifications, activeTimer }: TopBarProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80 p-0">
             <div className="flex items-center justify-between border-b border-border-hairline px-3 py-2.5">
-              <span className="text-xs font-semibold text-ink">Notifications</span>
+              <span className="text-xs font-semibold text-ink">{t.nav.notifications}</span>
               {unreadCount > 0 && (
                 <button
                   type="button"
@@ -193,14 +198,14 @@ export function TopBar({ notifications, activeTimer }: TopBarProps) {
                   className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline cursor-pointer disabled:opacity-50"
                 >
                   <CheckCheck className="h-3.5 w-3.5" />
-                  Mark all read
+                  {t.nav.markAllRead}
                 </button>
               )}
             </div>
             <div className="max-h-72 overflow-y-auto">
               {notifications.length === 0 ? (
                 <p className="px-3 py-6 text-center text-xs text-ink-muted">
-                  No notifications yet. Budget alerts and due reminders appear here.
+                  {t.nav.noNotifications}
                 </p>
               ) : (
                 notifications.map((item) => (
@@ -234,11 +239,11 @@ export function TopBar({ notifications, activeTimer }: TopBarProps) {
           variant="secondary"
           size="sm"
           onClick={() => setAiDrawerOpen(true)}
-          aria-label="Open AI Assistant"
+          aria-label={t.nav.assistant}
           className="h-9 gap-1.5"
         >
           <Sparkles className="h-4 w-4 text-brand" strokeWidth={1.75} />
-          <span className="hidden lg:inline">AI Assistant</span>
+          <span className="hidden lg:inline">{t.nav.assistant}</span>
         </Button>
       </div>
     </header>

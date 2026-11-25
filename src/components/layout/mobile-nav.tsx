@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, MoreHorizontal, X } from "lucide-react";
+import { useLanguage } from "@/components/i18n/language-provider";
 import { cn } from "@/lib/utils";
 import { signOut } from "@/modules/auth/actions";
 import { PRIMARY_NAV_ITEMS, SECONDARY_NAV_ITEMS } from "./nav-items";
@@ -19,6 +20,7 @@ const OVERFLOW_TABS = [
 
 export function MobileNav() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [moreOpen, setMoreOpen] = React.useState(false);
 
   return (
@@ -32,7 +34,7 @@ export function MobileNav() {
           />
           <div className="fixed inset-x-0 bottom-0 z-10 rounded-t-xl border-t border-border-hairline bg-surface p-4 pb-8 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-sm font-semibold text-ink">More Modules</span>
+              <span className="text-sm font-semibold text-ink">{t.nav.moreModules}</span>
               <button
                 type="button"
                 aria-label="Close navigation menu"
@@ -57,7 +59,7 @@ export function MobileNav() {
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                    <span>{item.label}</span>
+                    <span>{t.nav[item.key]}</span>
                   </Link>
                 );
               })}
@@ -68,7 +70,7 @@ export function MobileNav() {
                 className="flex w-full items-center justify-center gap-2 rounded-md border border-border-hairline py-2.5 text-sm font-medium text-danger hover:bg-subtle cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
-                <span>Sign Out</span>
+                <span>{t.nav.signOut}</span>
               </button>
             </form>
           </div>
@@ -92,7 +94,7 @@ export function MobileNav() {
               )}
             >
               <Icon className="h-5 w-5" strokeWidth={1.75} />
-              <span>{item.label}</span>
+              <span>{t.nav[item.key]}</span>
             </Link>
           );
         })}
@@ -102,7 +104,7 @@ export function MobileNav() {
           className="flex min-w-[56px] flex-col items-center justify-center gap-1 rounded-md py-1.5 text-[11px] font-medium text-ink-secondary cursor-pointer"
         >
           <MoreHorizontal className="h-5 w-5" strokeWidth={1.75} />
-          <span>More</span>
+          <span>{t.nav.more}</span>
         </button>
       </nav>
     </>

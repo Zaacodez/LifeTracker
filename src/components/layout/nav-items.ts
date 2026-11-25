@@ -11,8 +11,19 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+export type NavItemKey =
+  | "dashboard"
+  | "tasks"
+  | "calendar"
+  | "finance"
+  | "habits"
+  | "goals"
+  | "reports"
+  | "assistant"
+  | "settings";
+
 export type NavItem = {
-  key: string;
+  key: NavItemKey;
   label: string;
   href: string;
   icon: LucideIcon;
@@ -36,10 +47,14 @@ export const SECONDARY_NAV_ITEMS: NavItem[] = [
 
 export const ALL_NAV_ITEMS: NavItem[] = [...PRIMARY_NAV_ITEMS, ...SECONDARY_NAV_ITEMS];
 
-export function resolvePageTitle(pathname: string): { title: string; moduleKey: string } {
+export function resolvePageTitle(pathname: string): {
+  title: string;
+  moduleKey: NavItemKey;
+  matched: boolean;
+} {
   const match = ALL_NAV_ITEMS.find(
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
-  if (match) return { title: match.label, moduleKey: match.key };
-  return { title: "LifeTracker", moduleKey: "dashboard" };
+  if (match) return { title: match.label, moduleKey: match.key, matched: true };
+  return { title: "LifeTracker", moduleKey: "dashboard", matched: false };
 }

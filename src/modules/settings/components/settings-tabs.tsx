@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AlertTriangle, Check, Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/components/i18n/language-provider";
+import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,6 +39,7 @@ type SettingsTabsProps = {
 export function SettingsTabs({ profile, email }: SettingsTabsProps) {
   const router = useRouter();
   const { setTheme } = useTheme();
+  const { t } = useLanguage();
   const [isPending, startTransition] = React.useTransition();
 
   const [fullName, setFullName] = React.useState(profile.full_name);
@@ -73,7 +76,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
         return;
       }
 
-      toast.success("Profile settings updated");
+      toast.success(t.settings.toastProfileSaved);
       router.refresh();
     });
   }
@@ -87,7 +90,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
         toast.error(res.error.message);
         return;
       }
-      toast.success("Theme updated");
+      toast.success(t.settings.toastThemeSaved);
     });
   }
 
@@ -98,7 +101,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
         toast.error(res.error.message);
         return;
       }
-      toast.success("Notification preferences saved");
+      toast.success(t.settings.toastNotifSaved);
       router.refresh();
     });
   }
@@ -113,7 +116,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
       }
       setNewPassword("");
       setConfirmPassword("");
-      toast.success("Password updated");
+      toast.success(t.settings.toastPasswordSaved);
     });
   }
 
@@ -125,35 +128,82 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
         toast.error(res.error.message);
         return;
       }
-      toast.success("Account deleted");
+      toast.success(t.settings.toastAccountDeleted);
       router.push("/");
       router.refresh();
     });
   }
 
+  const themeOptions: {
+    value: "light" | "dark" | "system";
+    label: string;
+    desc: string;
+  }[] = [
+    { value: "light", label: t.settings.themeLight, desc: t.settings.themeLightDesc },
+    { value: "dark", label: t.settings.themeDark, desc: t.settings.themeDarkDesc },
+    { value: "system", label: t.settings.themeSystem, desc: t.settings.themeSystemDesc },
+  ];
+
+  const notifOptions = [
+    {
+      key: "budget_alerts",
+      label: t.settings.notifBudgetLabel,
+      desc: t.settings.notifBudgetDesc,
+    },
+    {
+      key: "task_reminders",
+      label: t.settings.notifTasksLabel,
+      desc: t.settings.notifTasksDesc,
+    },
+    {
+      key: "habit_reminders",
+      label: t.settings.notifHabitsLabel,
+      desc: t.settings.notifHabitsDesc,
+    },
+    {
+      key: "daily_ai_brief",
+      label: t.settings.notifAiLabel,
+      desc: t.settings.notifAiDesc,
+    },
+  ] as const;
+
   return (
     <Tabs defaultValue="profile" className="w-full">
       <TabsList className="w-full justify-start overflow-x-auto">
-        <TabsTrigger value="profile">Profile & Localization</TabsTrigger>
-        <TabsTrigger value="appearance">Appearance</TabsTrigger>
-        <TabsTrigger value="notifications">Notifications</TabsTrigger>
-        <TabsTrigger value="security">Security & Data</TabsTrigger>
+        <TabsTrigger value="profile">{t.settings.tabProfile}</TabsTrigger>
+        <TabsTrigger value="appearance">{t.settings.tabAppearance}</TabsTrigger>
+        <TabsTrigger value="notifications">{t.settings.tabNotifications}</TabsTrigger>
+        <TabsTrigger value="security">{t.settings.tabSecurity}</TabsTrigger>
       </TabsList>
 
       {/* Profile & Localization */}
-      <TabsContent value="profile">
+      <TabsContent value="profile" className="space-y-4">
         <Card>
           <CardHeader>
-            <CardTitle>Profile & Localization</CardTitle>
-            <CardDescription>
-              Configure your display name, IANA timezone for habit/ledger days, and base currency.
-            </CardDescription>
+            <CardTitle>{t.settings.languageCardTitle}</CardTitle>
+            <CardDescription>{t.settings.languageCardDesc}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <LanguageSwitcher
+              variant="cards"
+              showToast
+              onLanguageChanged={(_, nextLocale) => {
+                if (nextLocale) setLocale(nextLocale);
+              }}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t.settings.profileCardTitle}</CardTitle>
+            <CardDescription>{t.settings.profileCardDesc}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSaveProfile} className="space-y-4 max-w-xl">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="set-name">Full Name</Label>
+                  <Label htmlFor="set-name">{t.settings.fullName}</Label>
                   <Input
                     id="set-name"
                     value={fullName}
@@ -162,14 +212,14 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="set-email">Account Email</Label>
+                  <Label htmlFor="set-email">{t.settings.accountEmail}</Label>
                   <Input id="set-email" value={email} disabled className="mt-1.5 bg-subtle" />
                 </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="set-tz">Timezone (IANA)</Label>
+                  <Label htmlFor="set-tz">{t.settings.timezone}</Label>
                   <Select value={timezone} onValueChange={setTimezone}>
                     <SelectTrigger id="set-tz" className="mt-1.5">
                       <SelectValue />
@@ -185,7 +235,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
                 </div>
 
                 <div>
-                  <Label htmlFor="set-currency">Base Currency</Label>
+                  <Label htmlFor="set-currency">{t.settings.baseCurrency}</Label>
                   <Select value={currency} onValueChange={setCurrency}>
                     <SelectTrigger id="set-currency" className="mt-1.5">
                       <SelectValue />
@@ -203,7 +253,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="set-locale">Number & Date Locale</Label>
+                  <Label htmlFor="set-locale">{t.settings.numberLocale}</Label>
                   <Select value={locale} onValueChange={setLocale}>
                     <SelectTrigger id="set-locale" className="mt-1.5">
                       <SelectValue />
@@ -211,14 +261,14 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
                     <SelectContent>
                       <SelectItem value="en-US">English (US)</SelectItem>
                       <SelectItem value="en-GB">English (UK)</SelectItem>
-                      <SelectItem value="id-ID">Indonesian (ID)</SelectItem>
+                      <SelectItem value="id-ID">Bahasa Indonesia (ID)</SelectItem>
                       <SelectItem value="de-DE">German (DE)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div>
-                  <Label htmlFor="set-week">Week Starts On</Label>
+                  <Label htmlFor="set-week">{t.settings.weekStartsOn}</Label>
                   <Select
                     value={weekStartsOn}
                     onValueChange={(val) => setWeekStartsOn(val === "0" ? "0" : "1")}
@@ -227,8 +277,8 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="1">Monday</SelectItem>
-                      <SelectItem value="0">Sunday</SelectItem>
+                      <SelectItem value="1">{t.settings.monday}</SelectItem>
+                      <SelectItem value="0">{t.settings.sunday}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -236,7 +286,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
 
               <Button type="submit" disabled={isPending}>
                 {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                <span>Save Preferences</span>
+                <span>{t.settings.savePreferences}</span>
               </Button>
             </form>
           </CardContent>
@@ -247,20 +297,17 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
       <TabsContent value="appearance">
         <Card>
           <CardHeader>
-            <CardTitle>Appearance</CardTitle>
-            <CardDescription>
-              LifeTracker defaults to Swiss Light UI. Switch themes anytime; preference persists to
-              your profile.
-            </CardDescription>
+            <CardTitle>{t.settings.appearanceTitle}</CardTitle>
+            <CardDescription>{t.settings.appearanceDesc}</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-3 max-w-2xl">
-            {(["light", "dark", "system"] as const).map((option) => {
-              const active = selectedTheme === option;
+            {themeOptions.map((option) => {
+              const active = selectedTheme === option.value;
               return (
                 <button
-                  key={option}
+                  key={option.value}
                   type="button"
-                  onClick={() => handleThemeChange(option)}
+                  onClick={() => handleThemeChange(option.value)}
                   className={`flex items-center justify-between rounded-lg border p-4 text-left transition-colors cursor-pointer ${
                     active
                       ? "border-brand bg-brand-subtle/60 text-brand"
@@ -268,12 +315,8 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
                   }`}
                 >
                   <div>
-                    <p className="text-sm font-semibold capitalize">{option}</p>
-                    <p className="text-xs text-ink-secondary">
-                      {option === "light" && "Crisp default light palette"}
-                      {option === "dark" && "High-contrast slate dark mode"}
-                      {option === "system" && "Match OS preference"}
-                    </p>
+                    <p className="text-sm font-semibold">{option.label}</p>
+                    <p className="text-xs text-ink-secondary">{option.desc}</p>
                   </div>
                   {active && <Check className="h-4 w-4 shrink-0" />}
                 </button>
@@ -287,36 +330,11 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
       <TabsContent value="notifications">
         <Card>
           <CardHeader>
-            <CardTitle>Notification Preferences</CardTitle>
-            <CardDescription>
-              Control which automated reminders and alerts populate your in-app inbox.
-            </CardDescription>
+            <CardTitle>{t.settings.notifTitle}</CardTitle>
+            <CardDescription>{t.settings.notifDesc}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 max-w-xl">
-            {(
-              [
-                {
-                  key: "budget_alerts",
-                  label: "Monthly Budget Alerts",
-                  desc: "Notify when category spending hits your warning threshold or 100%.",
-                },
-                {
-                  key: "task_reminders",
-                  label: "Task Deadlines",
-                  desc: "Surface upcoming due tasks in notifications and daily dashboard triage.",
-                },
-                {
-                  key: "habit_reminders",
-                  label: "Habit Schedule Prompts",
-                  desc: "Include scheduled habit check-ins in your daily notification summary.",
-                },
-                {
-                  key: "daily_ai_brief",
-                  label: "AI Daily Brief",
-                  desc: "Generate one cached daily overview summarizing tasks, habits, and cashflow.",
-                },
-              ] as const
-            ).map((item) => (
+            {notifOptions.map((item) => (
               <div
                 key={item.key}
                 className="flex items-center justify-between gap-4 rounded-lg border border-border-hairline p-3.5"
@@ -337,7 +355,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
 
             <Button type="button" disabled={isPending} onClick={handleSaveNotifications}>
               {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>Save Notification Settings</span>
+              <span>{t.settings.saveNotifications}</span>
             </Button>
           </CardContent>
         </Card>
@@ -349,21 +367,19 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>Password & Security</CardTitle>
-                <CardDescription>Manage credentials for your LifeTracker account.</CardDescription>
+                <CardTitle>{t.settings.securityTitle}</CardTitle>
+                <CardDescription>{t.settings.securityDesc}</CardDescription>
               </div>
-              {profile.is_demo && <Badge variant="warning">Demo Account Protected</Badge>}
+              {profile.is_demo && <Badge variant="warning">{t.settings.demoProtected}</Badge>}
             </div>
           </CardHeader>
           <CardContent>
             {profile.is_demo ? (
-              <p className="text-xs text-ink-secondary">
-                Password updates and account deletion are disabled on the shared Demo Workspace.
-              </p>
+              <p className="text-xs text-ink-secondary">{t.settings.demoSecurityNote}</p>
             ) : (
               <form onSubmit={handleChangePassword} className="space-y-3.5 max-w-md">
                 <div>
-                  <Label htmlFor="sec-pw">New Password</Label>
+                  <Label htmlFor="sec-pw">{t.settings.newPassword}</Label>
                   <Input
                     id="sec-pw"
                     type="password"
@@ -373,7 +389,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="sec-pw2">Confirm New Password</Label>
+                  <Label htmlFor="sec-pw2">{t.settings.confirmNewPassword}</Label>
                   <Input
                     id="sec-pw2"
                     type="password"
@@ -383,7 +399,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
                   />
                 </div>
                 <Button type="submit" disabled={isPending}>
-                  Update Password
+                  {t.settings.updatePassword}
                 </Button>
               </form>
             )}
@@ -392,20 +408,15 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
 
         <Card>
           <CardHeader>
-            <CardTitle>Data Portability & Export</CardTitle>
-            <CardDescription>
-              Download a full JSON archive of your profile, wallets, ledger, tasks, habits, goals,
-              and events.
-            </CardDescription>
+            <CardTitle>{t.settings.exportTitle}</CardTitle>
+            <CardDescription>{t.settings.exportDesc}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" asChild>
-              <a href="/api/reports/export?scope=all&format=json">Download Full Archive (JSON)</a>
+              <a href="/api/reports/export?scope=all&format=json">{t.settings.downloadJson}</a>
             </Button>
             <Button variant="secondary" size="sm" asChild>
-              <a href="/api/reports/export?scope=transactions&format=csv">
-                Export Transactions (CSV)
-              </a>
+              <a href="/api/reports/export?scope=transactions&format=csv">{t.settings.exportCsv}</a>
             </Button>
           </CardContent>
         </Card>
@@ -415,20 +426,18 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-danger">
                 <ShieldAlert className="h-4 w-4" />
-                <span>Danger Zone — Delete Account</span>
+                <span>{t.settings.dangerTitle}</span>
               </CardTitle>
-              <CardDescription>
-                Permanently deletes your user record and cascades across all tasks, transactions,
-                habits, goals, and AI logs.
-              </CardDescription>
+              <CardDescription>{t.settings.dangerDesc}</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleDeleteAccount} className="space-y-3 max-w-md">
                 <div className="flex items-center gap-2 text-xs text-ink-secondary">
                   <AlertTriangle className="h-4 w-4 text-warning shrink-0" />
                   <span>
-                    Type <code className="font-mono text-ink">{email}</code> to confirm permanent
-                    deletion.
+                    {t.settings.dangerConfirmPrefix}{" "}
+                    <code className="font-mono text-ink">{email}</code>{" "}
+                    {t.settings.dangerConfirmSuffix}
                   </span>
                 </div>
                 <Input
@@ -437,7 +446,7 @@ export function SettingsTabs({ profile, email }: SettingsTabsProps) {
                   placeholder={email}
                 />
                 <Button type="submit" variant="destructive" disabled={isPending}>
-                  Permanently Delete Account
+                  {t.settings.deleteAccountBtn}
                 </Button>
               </form>
             </CardContent>

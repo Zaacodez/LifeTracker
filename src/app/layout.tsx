@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { getServerLanguage } from "@/lib/i18n/server";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -26,19 +27,21 @@ export const metadata: Metadata = {
     "One platform to understand, organize, and improve your life across tasks, finances, habits, goals, calendar, and grounded AI assistance.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialLang = await getServerLanguage();
+
   return (
     <html
-      lang="en"
+      lang={initialLang}
       suppressHydrationWarning
       className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-canvas text-ink font-sans antialiased">
-        <Providers>{children}</Providers>
+        <Providers initialLang={initialLang}>{children}</Providers>
       </body>
     </html>
   );

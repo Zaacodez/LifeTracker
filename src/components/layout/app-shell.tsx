@@ -1,4 +1,6 @@
 import { Info } from "lucide-react";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { getServerLanguage } from "@/lib/i18n/server";
 import type { UserNotification, UserProfile } from "@/modules/settings/queries";
 import type { ActiveTimerInfo } from "@/modules/tasks/queries";
 import { AiDrawer } from "./ai-drawer";
@@ -15,7 +17,7 @@ type AppShellProps = {
   children: React.ReactNode;
 };
 
-export function AppShell({
+export async function AppShell({
   profile,
   email,
   notifications,
@@ -24,6 +26,8 @@ export function AppShell({
 }: AppShellProps) {
   const fullName = profile?.full_name || "Alex Morgan";
   const isDemo = Boolean(profile?.is_demo);
+  const lang = await getServerLanguage(profile?.locale);
+  const t = getDictionary(lang);
 
   return (
     <div className="flex min-h-screen bg-canvas text-ink">
@@ -33,9 +37,7 @@ export function AppShell({
         {isDemo && (
           <div className="flex items-center justify-center gap-2 border-b border-border-hairline bg-brand-subtle px-4 py-1.5 text-xs font-medium text-brand">
             <Info className="h-3.5 w-3.5 shrink-0" />
-            <span>
-              Exploring LifeTracker Demo Workspace — live portfolio preview with daily AI limits.
-            </span>
+            <span>{t.nav.demoBanner}</span>
           </div>
         )}
 

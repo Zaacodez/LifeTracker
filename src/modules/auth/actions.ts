@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   getDbProvider,
@@ -10,6 +11,13 @@ import {
   isDemoConfigured,
 } from "@/lib/env";
 import { fail, mapZodError, ok, type ActionResult } from "@/lib/errors";
+import {
+  isAppLanguage,
+  LANGUAGE_COOKIE_MAX_AGE,
+  LANGUAGE_COOKIE_NAME,
+  languageToDefaultLocale,
+  normalizeLanguage,
+} from "@/lib/i18n/config";
 import { LOCAL_DEMO_EMAIL, LOCAL_DEMO_PASSWORD } from "@/lib/local-db/sqlite";
 import { logger } from "@/lib/logger";
 import { centsToDecimalString, parseMoneyToCents } from "@/lib/money";
@@ -26,6 +34,35 @@ import {
   type ResetPasswordInput,
   type SignupInput,
 } from "./schema";
+
+async function syncLanguageOnSignIn(
+  supabase: NonNullable<Awaited<ReturnType<typeof createServerSupabaseClient>>>,
+  userId: string,
+  profileLocale?: string | null,
+): Promise<void> {
+  const cookieStore = await cookies();
+  const cookieVal = cookieStore.get(LANGUAGE_COOKIE_NAME)?.value;
+
+  if (isAppLanguage(cookieVal)) {
+    const targetLocale = languageToDefaultLocale(cookieVal, profileLocale);
+    if (targetLocale !== profileLocale) {
+      await supabase.from("profiles").update({ locale: targetLocale }).eq("id", userId);
+    }
+    return;
+  }
+
+  if (profileLocale) {
+    const resolved = normalizeLanguage(profileLocale);
+    const { NEXT_PUBLIC_APP_URL } = getPublicEnv();
+    cookieStore.set(LANGUAGE_COOKIE_NAME, resolved, {
+      path: "/",
+      maxAge: LANGUAGE_COOKIE_MAX_AGE,
+      sameSite: "lax",
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production" && NEXT_PUBLIC_APP_URL.startsWith("https://"),
+    });
+  }
+}
 
 export async function signInWithPassword(
   input: LoginInput,
@@ -56,9 +93,11 @@ export async function signInWithPassword(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("onboarding_completed")
+    .select("onboarding_completed, locale")
     .eq("id", data.user.id)
     .maybeSingle();
+
+  await syncLanguageOnSignIn(supabase, data.user.id, profile?.locale);
 
   revalidatePath("/", "layout");
   return ok({
@@ -124,7 +163,7 @@ export async function signInAsDemo(): Promise<ActionResult<{ redirectTo: string 
   const demoEmail = provider === "local" ? LOCAL_DEMO_EMAIL : serverEnv.DEMO_USER_EMAIL!;
   const demoPassword = provider === "local" ? LOCAL_DEMO_PASSWORD : serverEnv.DEMO_USER_PASSWORD!;
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: demoEmail,
     password: demoPassword,
   });
@@ -132,6 +171,15 @@ export async function signInAsDemo(): Promise<ActionResult<{ redirectTo: string 
   if (error) {
     logger.error("auth", "Demo sign in failed", { reason: error.message });
     return fail("INTERNAL_ERROR", "Demo workspace is currently unavailable.");
+  }
+
+  if (data.user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("locale")
+      .eq("id", data.user.id)
+      .maybeSingle();
+    await syncLanguageOnSignIn(supabase, data.user.id, profile?.locale);
   }
 
   revalidatePath("/", "layout");

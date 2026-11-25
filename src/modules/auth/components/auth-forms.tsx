@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { useLanguage } from "@/components/i18n/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +34,7 @@ export function LoginForm({
   setupBanner?: boolean;
 }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [isPending, startTransition] = React.useTransition();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -62,11 +64,11 @@ export function LoginForm({
         <div className="flex items-start gap-2.5 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
           <AlertCircle className="h-4 w-4 shrink-0 text-warning mt-0.5" />
           <div>
-            <p className="font-semibold">Supabase environment not configured</p>
+            <p className="font-semibold">{t.auth.setupBannerTitle}</p>
             <p className="mt-0.5 opacity-90">
-              Copy <code className="font-mono">.env.example</code> to{" "}
-              <code className="font-mono">.env.local</code> and add your Supabase URL & anon key
-              to enable authentication.
+              {t.auth.setupBannerBodyPrefix} <code className="font-mono">.env.example</code>{" "}
+              {t.auth.setupBannerBodyMiddle} <code className="font-mono">.env.local</code>{" "}
+              {t.auth.setupBannerBodySuffix}
             </p>
           </div>
         </div>
@@ -81,7 +83,7 @@ export function LoginForm({
 
       <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
         <div>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t.auth.emailLabel}</Label>
           <Input
             id="email"
             type="email"
@@ -97,9 +99,9 @@ export function LoginForm({
 
         <div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t.auth.passwordLabel}</Label>
             <Link href="/forgot-password" className="text-xs font-medium text-brand hover:underline">
-              Forgot password?
+              {t.auth.forgotPassword}
             </Link>
           </div>
           <Input
@@ -116,7 +118,7 @@ export function LoginForm({
 
         <Button type="submit" disabled={isPending || !supabaseReady} className="w-full">
           {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-          <span>Sign In</span>
+          <span>{t.auth.signInButton}</span>
         </Button>
       </form>
 
@@ -127,18 +129,18 @@ export function LoginForm({
               <span className="w-full border-t border-border-hairline" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-surface px-2 text-ink-muted">or explore</span>
+              <span className="bg-surface px-2 text-ink-muted">{t.auth.orExplore}</span>
             </div>
           </div>
 
-          <DemoLoginButton className="w-full" label="Try Live Demo Account" />
+          <DemoLoginButton className="w-full" label={t.auth.tryLiveDemo} />
         </>
       )}
 
       <p className="text-center text-xs text-ink-secondary">
-        New to LifeTracker?{" "}
+        {t.auth.newToLifeTracker}{" "}
         <Link href="/signup" className="font-medium text-brand hover:underline">
-          Create an account
+          {t.auth.createAnAccount}
         </Link>
       </p>
     </div>
@@ -147,6 +149,7 @@ export function LoginForm({
 
 export function SignupForm({ supabaseReady }: { supabaseReady: boolean }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [isPending, startTransition] = React.useTransition();
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -192,13 +195,13 @@ export function SignupForm({ supabaseReady }: { supabaseReady: boolean }) {
           <CheckCircle2 className="h-5 w-5" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-ink">Check your email</h3>
+          <h3 className="text-sm font-semibold text-ink">{t.auth.checkEmailTitle}</h3>
           <p className="mt-1 text-xs text-ink-secondary">
-            We sent a confirmation link to <span className="font-medium text-ink">{email}</span>.
+            {t.auth.checkEmailBodyPrefix} <span className="font-medium text-ink">{email}</span>.
           </p>
         </div>
         <Button variant="secondary" asChild className="w-full">
-          <Link href="/login">Back to Sign In</Link>
+          <Link href="/login">{t.auth.backToSignIn}</Link>
         </Button>
       </div>
     );
@@ -215,7 +218,7 @@ export function SignupForm({ supabaseReady }: { supabaseReady: boolean }) {
 
       <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
         <div>
-          <Label htmlFor="fullName">Full Name</Label>
+          <Label htmlFor="fullName">{t.auth.fullNameLabel}</Label>
           <Input
             id="fullName"
             type="text"
@@ -230,7 +233,7 @@ export function SignupForm({ supabaseReady }: { supabaseReady: boolean }) {
         </div>
 
         <div>
-          <Label htmlFor="signup-email">Email</Label>
+          <Label htmlFor="signup-email">{t.auth.emailLabel}</Label>
           <Input
             id="signup-email"
             type="email"
@@ -245,7 +248,7 @@ export function SignupForm({ supabaseReady }: { supabaseReady: boolean }) {
         </div>
 
         <div>
-          <Label htmlFor="signup-password">Password</Label>
+          <Label htmlFor="signup-password">{t.auth.passwordLabel}</Label>
           <Input
             id="signup-password"
             type="password"
@@ -259,7 +262,7 @@ export function SignupForm({ supabaseReady }: { supabaseReady: boolean }) {
         </div>
 
         <div>
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+          <Label htmlFor="confirmPassword">{t.auth.confirmPasswordLabel}</Label>
           <Input
             id="confirmPassword"
             type="password"
@@ -274,14 +277,14 @@ export function SignupForm({ supabaseReady }: { supabaseReady: boolean }) {
 
         <Button type="submit" disabled={isPending || !supabaseReady} className="w-full">
           {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-          <span>Create Account</span>
+          <span>{t.auth.createAccountButton}</span>
         </Button>
       </form>
 
       <p className="text-center text-xs text-ink-secondary">
-        Already have an account?{" "}
+        {t.auth.alreadyHaveAccount}{" "}
         <Link href="/login" className="font-medium text-brand hover:underline">
-          Sign in
+          {t.auth.signInLink}
         </Link>
       </p>
     </div>
@@ -289,6 +292,7 @@ export function SignupForm({ supabaseReady }: { supabaseReady: boolean }) {
 }
 
 export function ForgotPasswordForm({ supabaseReady }: { supabaseReady: boolean }) {
+  const { t } = useLanguage();
   const [isPending, startTransition] = React.useTransition();
   const [email, setEmail] = React.useState("");
   const [sent, setSent] = React.useState(false);
@@ -315,11 +319,11 @@ export function ForgotPasswordForm({ supabaseReady }: { supabaseReady: boolean }
           <CheckCircle2 className="h-5 w-5" />
         </div>
         <p className="text-xs text-ink-secondary">
-          If an account exists for <span className="font-medium text-ink">{email}</span>, a reset
-          link has been sent.
+          {t.auth.resetSentPrefix} <span className="font-medium text-ink">{email}</span>,{" "}
+          {t.auth.resetSentSuffix}
         </p>
         <Button variant="secondary" asChild className="w-full">
-          <Link href="/login">Back to Sign In</Link>
+          <Link href="/login">{t.auth.backToSignIn}</Link>
         </Button>
       </div>
     );
@@ -328,7 +332,7 @@ export function ForgotPasswordForm({ supabaseReady }: { supabaseReady: boolean }
   return (
     <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
       <div>
-        <Label htmlFor="reset-email">Account Email</Label>
+        <Label htmlFor="reset-email">{t.auth.accountEmailLabel}</Label>
         <Input
           id="reset-email"
           type="email"
@@ -344,13 +348,13 @@ export function ForgotPasswordForm({ supabaseReady }: { supabaseReady: boolean }
 
       <Button type="submit" disabled={isPending || !supabaseReady} className="w-full">
         {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-        <span>Send Reset Link</span>
+        <span>{t.auth.sendResetButton}</span>
       </Button>
 
       <p className="text-center text-xs text-ink-secondary">
-        Remembered your password?{" "}
+        {t.auth.rememberedPassword}{" "}
         <Link href="/login" className="font-medium text-brand hover:underline">
-          Sign in
+          {t.auth.signInLink}
         </Link>
       </p>
     </form>
@@ -359,6 +363,7 @@ export function ForgotPasswordForm({ supabaseReady }: { supabaseReady: boolean }
 
 export function ResetPasswordForm() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [isPending, startTransition] = React.useTransition();
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
@@ -392,7 +397,7 @@ export function ResetPasswordForm() {
       )}
 
       <div>
-        <Label htmlFor="new-password">New Password</Label>
+        <Label htmlFor="new-password">{t.auth.newPasswordLabel}</Label>
         <Input
           id="new-password"
           type="password"
@@ -406,7 +411,7 @@ export function ResetPasswordForm() {
       </div>
 
       <div>
-        <Label htmlFor="confirm-new-password">Confirm New Password</Label>
+        <Label htmlFor="confirm-new-password">{t.auth.confirmNewPasswordLabel}</Label>
         <Input
           id="confirm-new-password"
           type="password"
@@ -421,7 +426,7 @@ export function ResetPasswordForm() {
 
       <Button type="submit" disabled={isPending} className="w-full">
         {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-        <span>Update Password</span>
+        <span>{t.auth.updatePasswordButton}</span>
       </Button>
     </form>
   );

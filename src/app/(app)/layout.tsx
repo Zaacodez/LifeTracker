@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
+import { LanguageProvider } from "@/components/i18n/language-provider";
 import { AppShell } from "@/components/layout/app-shell";
+import { getServerLanguage } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/supabase/server";
 import { getCurrentProfile, getRecentNotifications } from "@/modules/settings/queries";
 import { getActiveTimeEntry } from "@/modules/tasks/queries";
@@ -22,14 +24,18 @@ export default async function AuthenticatedAppLayout({
     redirect("/onboarding");
   }
 
+  const initialLang = await getServerLanguage(profile?.locale);
+
   return (
-    <AppShell
-      profile={profile}
-      email={user.email ?? ""}
-      notifications={notifications}
-      activeTimer={activeTimer}
-    >
-      {children}
-    </AppShell>
+    <LanguageProvider initialLang={initialLang}>
+      <AppShell
+        profile={profile}
+        email={user.email ?? ""}
+        notifications={notifications}
+        activeTimer={activeTimer}
+      >
+        {children}
+      </AppShell>
+    </LanguageProvider>
   );
 }

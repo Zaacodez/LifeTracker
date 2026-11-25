@@ -1,3 +1,7 @@
+<p align="right">
+  <strong>English</strong> · <a href="README.id.md">Bahasa Indonesia</a>
+</p>
+
 <p align="center">
   <img src="docs/design/showcase/application-overview.png" alt="LifeTracker — AI Personal Life Management Platform Overview" width="100%" />
 </p>
